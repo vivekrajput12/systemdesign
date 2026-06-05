@@ -1,0 +1,50 @@
+What is Facade Pattern?
+
+Facade provides a simple, unified interface to a complex subsystem.
+Instead of exposing many classes and complex steps, it gives one simplified interface so the client can use it easily.
+
+🎯 Problem Facade Solves
+
+When a system is large and complicated, calling multiple classes and functions in correct order becomes messy.
+
+Example without Facade:
+
+OrderService orderService = new OrderService();
+PaymentService paymentService = new PaymentService();
+EmailService emailService = new EmailService();
+
+orderService.placeOrder();
+paymentService.makePayment();
+emailService.sendEmail();
+
+Too many calls, too much dependency → tight coupling.
+
+Facade Example
+class EcommerceFacade {
+
+    private OrderService orderService;
+    private PaymentService paymentService;
+    private EmailService emailService;
+
+    public EcommerceFacade() {
+        this.orderService = new OrderService();
+        this.paymentService = new PaymentService();
+        this.emailService = new EmailService();
+    }
+
+    public void completePurchase() {
+        orderService.placeOrder();
+        paymentService.makePayment();
+        emailService.sendEmail();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        EcommerceFacade facade = new EcommerceFacade();
+        facade.completePurchase();
+    }
+}
+
+
+

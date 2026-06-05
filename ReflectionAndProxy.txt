@@ -1,0 +1,84 @@
+Reflection in programming (especially in Java) is the ability of a program to inspect and modify its own structure and behavior at runtime.
+In simple words
+Reflection lets your code “look inside” classes, objects, methods, and fields while the program is running — even if you don’t know their names at compile time.
+
+Normally, when you call a method, you do:
+    User user = new User();
+    user.getName();
+
+But with reflection, you can do this dynamically:
+    Class<?> clazz = Class.forName("com.example.User");
+    Object obj = clazz.getDeclaredConstructor().newInstance();
+    Method method = clazz.getMethod("getName");
+    method.invoke(obj);
+
+
+JAVA AND SPRING BASIC:
+1️⃣ Compile time
+    Source code (.java) → Bytecode (.class) using javac
+2️⃣ Runtime
+    JVM executes bytecode → loads classes, initializes objects, reflection, annotations, Spring container setup.
+So compilation only checks:
+    Syntax errors
+    Type safety
+    Missing classes/methods references
+
+But reflection-based things like annotations, beans, DI, routing are NOT verified during compilation — they are validated at runtime during Spring container startup.
+
+When you run:
+
+mvn spring-boot:run
+Spring starts its ApplicationContext. During this phase, it uses reflection to:
+Scan packages
+Detect @Component, @Service, @Repository, @Controller, @Bean
+Create objects (Beans)
+Inject dependencies
+Process annotations like @Autowired, @GetMapping, etc.
+If Spring cannot find a bean to inject, it throws:
+    NoSuchBeanDefinitionException
+
+
+🌟 Why does Spring use Reflection?
+Spring uses reflection to provide features that would be impossible or very hard using only compile-time mechanisms. Reflection allows Spring to discover classes, read annotations, and inject dependencies dynamically at runtime.
+
+
+🎯 Main Reasons Spring Uses Reflection
+1️⃣ Dynamic Dependency Injection (IoC Container)
+
+Spring automatically creates and wires objects without you writing code like:
+UserService service = new UserService();
+Using reflection, Spring:
+Scans classes marked with @Component, @Service, etc.
+Creates their objects at runtime
+Injects dependencies using @Autowired
+Without reflection, you would manually manage all object creation and dependency mapping.
+
+2️⃣ Read and Process Annotations
+Reflection allows Spring to inspect annotations at runtime:
+Spring can:
+Read the annotation
+Register an HTTP route
+Map the function to a URL
+Without reflection → no auto routing, no @RestController, no @RequestParam, etc.
+
+3️⃣ AOP (Aspect-Oriented Programming)
+Spring uses proxies + reflection to implement:
+Logging
+Security
+Transactions
+Caching
+
+Example: How reflection reads annotations
+Class<?> c = UserController.class;
+if (c.isAnnotationPresent(RestController.class)) {
+   System.out.println("REST controller found!");
+}
+
+if (clazz.isAnnotationPresent(Component.class)
+ || clazz.isAnnotationPresent(Service.class)
+ || clazz.isAnnotationPresent(Controller.class)
+ || clazz.isAnnotationPresent(Repository.class)
+ || clazz.isAnnotationPresent(Configuration.class)) {
+
+    // Register bean definition
+}

@@ -1,0 +1,56 @@
+public class User {
+    private final String name;  // required
+    private final String email; // required
+    private final int age;      // optional
+
+    private User(Builder builder) {
+        this.name = builder.name;
+        this.email = builder.email;
+        this.age = builder.age;
+    }
+
+    public static class Builder {
+        private String name;
+        private String email;
+        private int age;
+
+        public Builder name(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public Builder email(String email) {
+            this.email = email;
+            return this;
+        }
+
+        public Builder age(int age) {
+            this.age = age;
+            return this;
+        }
+
+        public User build() {
+            return new User(this);
+        }
+    }
+}
+
+
+🔥 Problems with using setters directly
+Issues here:
+❌ 1. Object can be in an incomplete / invalid state
+
+I can forget to set required fields:
+
+User u = new User();   // invalid state until setters are called
+
+❌ 2. Mutability
+
+Anyone can change fields later:
+
+u.setAge(30); // changed accidentally
+
+
+So the object is not immutable.
+
+❌ 3. Too many parameters problem : If a class has many optional parameters, setters become confusing and error-prone.

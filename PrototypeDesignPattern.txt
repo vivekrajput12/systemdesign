@@ -1,0 +1,84 @@
+PrototypeDesignPattern
+🎯 What is Singleton Design Pattern?
+Singleton pattern ensures that only one instance of a class exists in the entire application and provides a global access point to it.
+
+Meaning:
+Only one object will be created
+Shared across application
+Prevents creating multiple instances
+❓ Why do we need Singleton? (Problem It Solves)
+Imagine you have Logging service, Cache manager, DB connection pool, Kafka producer, etc.
+If every component creates its own instance like:
+Logger logger = new Logger();  // everywhere
+
+❌ Problems:
+Multiple instances → memory waste
+Inconsistent state
+Hard to manage shared resource
+Race conditions
+Extra cost for connections
+
+✔ Implementation — Eager Initialization (Simple version)
+class Logger {
+    private static final Logger instance = new Logger();  // created at load time
+
+    private Logger() {}  // private constructor
+
+    public static Logger getInstance() {
+        return instance;
+    }
+}
+Pros
+Simple & thread-safe
+
+Cons
+Instance created even if never used
+
+✔ Lazy Initialization Singleton
+class Logger {
+    private static Logger instance;
+
+    private Logger() {}
+
+    public static Logger getInstance() {
+        if(instance == null) {
+            instance = new Logger();
+        }
+        return instance;
+    }
+}
+❌ Not thread-safe
+
+✔ Thread-Safe Singleton (Synchronized)
+class Logger {
+    private static Logger instance;
+
+    private Logger() {}
+
+    public static synchronized Logger getInstance() {
+        if(instance == null) {
+            instance = new Logger();
+        }
+        return instance;
+    }
+}
+Cons
+Slower due to synchronization
+
+Best Approach — Double-Checked Locking
+class Logger {
+    private static volatile Logger instance;
+
+    private Logger(){}
+
+    public static Logger getInstance() {
+        if(instance == null) {
+            synchronized (Logger.class) {
+                if(instance == null) {
+                    instance = new Logger();
+                }
+            }
+        }
+        return instance;
+    }
+}

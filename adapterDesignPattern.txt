@@ -1,0 +1,43 @@
+🧩 Adapter Design Pattern
+What is it?
+The Adapter Pattern is used to convert the interface of one class into another interface that the client expects.
+In simple words:
+It allows two incompatible classes to work together without changing their existing code.
+
+interface PaymentProcessor {
+    void pay(int amount);
+}
+
+But you have a third-party library:
+class Razorpay {
+    void makePayment(int money) {
+        System.out.println("Payment of " + money + " done using Razorpay");
+    }
+}
+
+⚠ Problem:
+PaymentProcessor expects pay() method, but Razorpay has makePayment().
+
+class RazorpayAdapter implements PaymentProcessor {
+
+    private Razorpay razorpay;
+
+    public RazorpayAdapter() {
+        this.razorpay = new Razorpay();
+    }
+
+    @Override
+    public void pay(int amount) {
+        razorpay.makePayment(amount);
+    }
+}
+
+
+
+public class Main {
+    public static void main(String[] args) {
+        PaymentProcessor processor = new RazorpayAdapter();
+        processor.pay(500);
+    }
+}
+

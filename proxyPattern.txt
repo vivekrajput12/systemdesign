@@ -1,0 +1,97 @@
+Purpose:
+To provide a substitute / placeholder object that controls access to a real object.
+Think of it as a gatekeeper that sits in front of the actual object.
+
+❌ What Problem Does Proxy Solve?
+Use Proxy when:
+    The real object is heavy or expensive to create (e.g., large files, database object, remote service)
+
+You need to add extra control such as:
+    logging
+    caching
+    access control / auth
+    lazy loading
+    security
+    rate limiting
+
+Instead of calling the real object directly, the client calls the proxy, and the proxy decides when/how to talk to the real object.
+
+🎯 Real-Life Example
+Imagine a college library:
+Students don’t directly access expensive rare books kept in storage
+
+They talk to a librarian (proxy) who decides:
+    can this person access the book?
+    do they already have a copy?
+    is it available?
+➡️ Librarian controls access to a real book.
+
+interface Video {
+    void play();
+}
+
+class YouTubeVideo implements Video {
+    private String url;
+
+    public YouTubeVideo(String url) {
+        this.url = url;
+        loadVideoFromServer(); // expensive operation
+    }
+
+    private void loadVideoFromServer() {
+        System.out.println("Loading video from YouTube server...");
+    }
+
+    public void play() {
+        System.out.println("Playing video: " + url);
+    }
+}
+
+
+
+class YouTubeVideoProxy implements Video {
+    private String url;
+    private YouTubeVideo realVideo;
+
+    public YouTubeVideoProxy(String url) {
+        this.url = url;
+    }
+
+    public void play() {
+        if (realVideo == null) {
+            realVideo = new YouTubeVideo(url); // load only when needed
+        }
+        realVideo.play();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Video video = new YouTubeVideoProxy("https://video1");
+        video.play();  // loads once
+        video.play();  // uses cache, no load again
+    }
+}
+
+🤔 Why use Proxy when Spring already has method-level security?
+Because Spring Security is itself implemented using Proxy Pattern.
+Those annotations do not magically secure the method — behind the scenes, Spring creates dynamic proxies around your beans and intercepts method calls to apply authentication/authorization logic.
+So internally, Spring does something similar to:
+
+    EmployeeService proxy = (EmployeeService) Proxy.newProxyInstance(...);
+
+Before calling the original service implementation, the proxy checks:
+    JWT validity
+    Roles & permissions
+    Session details
+    CSRF
+    Request origin
+    Audit logging
+    Transactions
+
+If validation passes → real method executes
+Else → block
+
+
+
+
